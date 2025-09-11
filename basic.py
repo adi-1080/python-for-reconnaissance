@@ -52,16 +52,86 @@
 
 # Example: Bruteforce Subdomains
 
-import requests
-domain = "example.com"
-# List of common subdomains to check
-subdomains = ["test","mail","dev","staging"]
+# import requests
+# domain = "example.com"
+# # List of common subdomains to check
+# subdomains = ["test","mail","dev","staging"]
 
-for subdomain in subdomains:
-    url = f"http://{subdomain}.{domain}"
+# for subdomain in subdomains:
+#     url = f"http://{subdomain}.{domain}"
+#     try:
+#         r = requests.get(url, timeout=2)
+#         if r.status_code < 400:
+#             print("[+] Found subdomain:", url)
+#     except requests.RequestException:
+#         pass
+
+# 5. API Recon
+
+# Many services have APIs you can query for intelligence:
+
+# Shodan API – Find devices, open ports
+
+# Hunter.io API – Find emails
+
+# Censys API – Search internet assets
+
+# Example: Shodan Query
+# import shodan
+
+# API_KEY = os.getenv("SHODAN_API_KEY")
+# shodan_client = shodan.Shodan(API_KEY)
+
+# results = shodan_client.search('apache')
+# for service in results['matches'][:5]: 
+#     print(service['ip_str'], service.get(
+#         'org',
+#         'n/a'
+#     ))
+
+# 6. Automating OSINT
+
+# You can integrate:
+
+# Google Search scraping (using googlesearch-python)
+
+# Social media scraping (snscrape)
+
+# Public breach DBs (like HaveIBeenPwned API)
+
+# 7. Putting It Together – Mini Recon Tool
+
+# Here’s a basic skeleton:
+
+import requests
+import dns.resolver
+import re
+
+def get_dns(domain):
     try:
-        r = requests.get(url, timeout=2)
-        if r.status_code < 400:
-            print("[+] Found subdomain:", url)
-    except requests.RequestException:
-        pass
+        result = dns.resolver.resolve(domain, 'A')
+        return [str(ip) for ip in result]
+    except:
+        return []
+
+def get_emails(url):
+    try:
+        html = requests.get(url, timeout=5).text
+        return re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", html)
+    except:
+        return []
+
+if __name__ == "__main__":
+    target = "google.com"
+    print("[*] DNS:", get_dns(target))
+    print("[*] Emails:", get_emails(f"http://{target}"))
+
+# 8. Ethics & Safety
+
+# ⚠ Only run recon on:
+
+# Targets you own
+
+# Targets you have written permission to test
+
+# Public data gathering (OSINT)
